@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}IP Intelligence — NetSentinel{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold text-white mb-4">IP Intelligence</h1>
+<form method="get" class="d-flex gap-2 mb-4" style="max-width:520px">
+  <input type="text" name="ip" value="{{ query_ip }}" placeholder="Enter IPv4 or IPv6 address..." class="form-control form-control-sm font-mono-tabular" required />
+  <button type="submit" class="btn btn-primary btn-sm">Inspect</button>
+</form>
+
+{% if profile %}
+<div class="soc-panel p-4 mb-4">
+  <h2 class="h5 font-mono-tabular text-white">{{ profile.ip }} (IPv{{ profile.version }} · {{ profile.classification }})</h2>
+  <p class="small text-secondary">{{ profile.data_source_note }}</p>
+  <div class="small">Source Hits: {{ profile.summary.as_source_count }} · Dest Hits: {{ profile.summary.as_dest_count }} · Distinct Ports: {{ profile.summary.distinct_dest_ports }} · Alerts: {{ profile.alert_count }}</div>
+</div>
+{% endif %}
+
+<div class="soc-panel p-3">
+  <h2 class="h6 fw-semibold mb-3">Flagged Suspicious IPs</h2>
+  <table class="table table-dark table-sm small mb-0">
+    <thead><tr><th>IP Address</th><th>Classification</th><th>Risk Score</th><th>Alerts</th><th>Total Events</th></tr></thead>
+    <tbody>
+      {% for s in suspicious %}
+      <tr>
+        <td class="font-mono-tabular"><a href="{{ url_for('main.ip_intelligence', ip=s.ip_address) }}">{{ s.ip_address }}</a></td>
+        <td>{{ s.ip_type }}</td>
+        <td class="font-mono-tabular">{{ s.risk_score }}/100</td>
+        <td class="font-mono-tabular">{{ s.alert_count }}</td>
+        <td class="font-mono-tabular">{{ s.total_events }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-secondary text-center py-3">No suspicious IPs flagged yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

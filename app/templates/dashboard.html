@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — NetSentinel{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold text-white mb-4">Security Operations Dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-2"><div class="soc-panel p-3"><div class="small text-secondary">Network Events</div><div class="fs-4 fw-bold font-mono-tabular">{{ kpis.total_events }}</div></div></div>
+  <div class="col-md-2"><div class="soc-panel p-3"><div class="small text-secondary">Detected Threats</div><div class="fs-4 fw-bold font-mono-tabular">{{ kpis.total_threats }}</div></div></div>
+  <div class="col-md-2"><div class="soc-panel p-3"><div class="small text-secondary">Critical Alerts</div><div class="fs-4 fw-bold text-danger font-mono-tabular">{{ kpis.critical_alerts }}</div></div></div>
+  <div class="col-md-2"><div class="soc-panel p-3"><div class="small text-secondary">High Alerts</div><div class="fs-4 fw-bold text-warning font-mono-tabular">{{ kpis.high_alerts }}</div></div></div>
+  <div class="col-md-2"><div class="soc-panel p-3"><div class="small text-secondary">Suspicious IPs</div><div class="fs-4 fw-bold text-info font-mono-tabular">{{ kpis.suspicious_ips }}</div></div></div>
+  <div class="col-md-2"><div class="soc-panel p-3"><div class="small text-secondary">Traffic Bytes</div><div class="fs-4 fw-bold text-success font-mono-tabular">{{ kpis.total_bytes }}</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="soc-panel p-3">
+      <h2 class="h6 fw-semibold mb-3">Recent Security Alerts</h2>
+      <table class="table table-dark table-sm small mb-0">
+        <thead><tr><th>Severity</th><th>Title</th><th>Source IP</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for a in recent_alerts %}
+          <tr><td>{{ a.severity }}</td><td>{{ a.title }}</td><td class="font-mono-tabular">{{ a.source_ip }}</td><td>{{ a.status }}</td></tr>
+          {% else %}
+          <tr><td colspan="4" class="text-secondary text-center py-3">No alerts recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="soc-panel p-3">
+      <h2 class="h6 fw-semibold mb-3">Recent Network Events</h2>
+      <table class="table table-dark table-sm small mb-0">
+        <thead><tr><th>Source</th><th>Destination</th><th>Protocol</th><th>Origin</th></tr></thead>
+        <tbody>
+          {% for e in recent_events %}
+          <tr><td class="font-mono-tabular">{{ e.source_ip }}</td><td class="font-mono-tabular">{{ e.destination_ip }}</td><td>{{ e.protocol }}</td><td>{{ 'Simulated' if e.is_simulated else 'Observed' }}</td></tr>
+          {% else %}
+          <tr><td colspan="4" class="text-secondary text-center py-3">No events ingested yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

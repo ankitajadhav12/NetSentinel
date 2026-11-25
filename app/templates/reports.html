@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Reports — NetSentinel{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold text-white mb-4">PDF Security Reports</h1>
+<div class="soc-panel p-4" style="max-width:480px">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="mb-3">
+      <label class="form-label small">Analysis Period (Days)</label>
+      <select name="days" class="form-select form-select-sm">
+        <option value="1">Last 24 Hours</option>
+        <option value="7" selected>Last 7 Days</option>
+        <option value="30">Last 30 Days</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Download PDF Report</button>
+  </form>
+</div>
+{% endblock %}

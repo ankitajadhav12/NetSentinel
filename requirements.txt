@@ -1,0 +1,16 @@
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+Werkzeug==3.0.3
+SQLAlchemy==2.0.35
+PyMySQL==1.1.1
+cryptography==43.0.1
+python-dotenv==1.0.1
+pandas==2.2.3
+networkx==3.4.2
+reportlab==4.2.5
+email-validator==2.2.0
+pytest==8.3.3
+# Optional for authorized live packet capture:
+# scapy==2.6.0

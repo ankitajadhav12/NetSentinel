@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Register — NetSentinel{% endblock %}
+{% block public_content %}
+<div class="container py-5" style="max-width: 440px;">
+  <div class="soc-panel p-4">
+    <h1 class="h4 fw-bold text-white mb-3">Create Analyst Account</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="alert alert-{{ cat }} py-2 small">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="mb-3">
+        <label class="form-label small">Username</label>
+        <input type="text" name="username" class="form-control form-control-sm" required minlength="3" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">Email</label>
+        <input type="email" name="email" class="form-control form-control-sm" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">Password (min 8 chars)</label>
+        <input type="password" name="password" class="form-control form-control-sm" required minlength="8" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">Confirm Password</label>
+        <input type="password" name="confirm_password" class="form-control form-control-sm" required minlength="8" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm w-100">Register</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

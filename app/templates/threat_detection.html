@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Threat Detection — NetSentinel{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h4 fw-bold text-white mb-0">Threat Detection Engine</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="action" value="run_scan" />
+    <button type="submit" class="btn btn-primary btn-sm">Run Detection Scan</button>
+  </form>
+</div>
+{% for r in rules %}
+<div class="soc-panel p-3 mb-3">
+  <div class="d-flex justify-content-between align-items-start gap-3">
+    <div>
+      <div class="small text-secondary font-mono-tabular">{{ r.category }} · {{ r.severity }}</div>
+      <h2 class="h6 text-white mb-1">{{ r.name }}</h2>
+      <p class="small text-secondary mb-0">{{ r.description }}</p>
+    </div>
+    {% if current_user.is_admin() %}
+    <form method="post" class="d-flex gap-2 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="action" value="update_rule" />
+      <input type="hidden" name="rule_id" value="{{ r.id }}" />
+      <input type="number" name="threshold_count" value="{{ r.threshold_count }}" class="form-control form-control-sm" style="width:80px" />
+      <input type="number" name="time_window_seconds" value="{{ r.time_window_seconds }}" class="form-control form-control-sm" style="width:90px" />
+      <select name="severity" class="form-select form-select-sm" style="width:110px">
+        {% for sev in ['LOW','MEDIUM','HIGH','CRITICAL'] %}
+        <option value="{{ sev }}" {% if r.severity == sev %}selected{% endif %}>{{ sev }}</option>
+        {% endfor %}
+      </select>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="enabled" {% if r.enabled %}checked{% endif %} />
+      </div>
+      <button type="submit" class="btn btn-outline-light btn-sm">Save</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

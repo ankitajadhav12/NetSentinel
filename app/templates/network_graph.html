@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Network Visualization — NetSentinel{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold text-white mb-4">Network Relationship Visualization (NetworkX)</h1>
+<div class="soc-panel p-3">
+  <svg id="netGraphSvg" viewBox="0 0 760 440" class="w-100 bg-black rounded" style="height:440px"></svg>
+</div>
+<script>
+fetch('/api/network/graph').then(r => r.json()).then(data => {
+  const svg = document.getElementById('netGraphSvg');
+  if (!data.nodes || data.nodes.length === 0) return;
+  const coords = {};
+  const cx = 380, cy = 220;
+  data.nodes.forEach((n, i) => {
+    const a = (i / data.nodes.length) * Math.PI * 2;
+    coords[n.id] = { x: cx + Math.cos(a) * 165, y: cy + Math.sin(a) * 145 };
+  });
+  data.edges.forEach(e => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', coords[e.source].x); line.setAttribute('y1', coords[e.source].y);
+    line.setAttribute('x2', coords[e.target].x); line.setAttribute('y2', coords[e.target].y);
+    line.setAttribute('stroke', e.has_denied ? '#dc2626' : '#475569');
+    line.setAttribute('stroke-width', Math.min(4, 1 + Math.log2(e.weight + 1)));
+    svg.appendChild(line);
+  });
+  data.nodes.forEach(n => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', coords[n.id].x); c.setAttribute('cy', coords[n.id].y); c.setAttribute('r', '9');
+    c.setAttribute('fill', n.is_suspicious ? '#dc2626' : '#3b82f6');
+    svg.appendChild(c);
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', coords[n.id].x); t.setAttribute('y', coords[n.id].y + 20);
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('fill', '#cbd5e1'); t.setAttribute('font-size', '10');
+    t.textContent = n.id;
+    svg.appendChild(t);
+  });
+});
+</script>
+{% endblock %}

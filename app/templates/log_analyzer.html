@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Log Analyzer — NetSentinel{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h4 fw-bold text-white mb-0">Network Log Analyzer</h1>
+  <a href="{{ url_for('main.download_sample') }}" class="btn btn-outline-secondary btn-sm">Download Sample CSV</a>
+</div>
+<div class="soc-panel p-4 mb-4">
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="mb-3">
+      <label class="form-label small">Upload Network Log (.csv, .json, .log, .txt, max 5 MB)</label>
+      <input type="file" name="logfile" class="form-control form-control-sm" accept=".csv,.json,.log,.txt" required />
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Upload &amp; Analyze</button>
+  </form>
+</div>
+<div class="soc-panel p-3">
+  <h2 class="h6 fw-semibold mb-3">Upload History</h2>
+  <table class="table table-dark table-sm small mb-0">
+    <thead><tr><th>Filename</th><th>Format</th><th>Parsed / Total</th><th>Malformed</th><th>Uploaded</th></tr></thead>
+    <tbody>
+      {% for u in uploads %}
+      <tr><td>{{ u.original_filename }}</td><td>{{ u.file_format }}</td><td>{{ u.parsed_records }} / {{ u.total_records }}</td><td>{{ u.malformed_records }}</td><td>{{ u.uploaded_at }}</td></tr>
+      {% else %}
+      <tr><td colspan="5" class="text-secondary text-center py-3">No files analyzed yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

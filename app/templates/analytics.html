@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Analytics — NetSentinel{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold text-white mb-4">Security Analytics (Chart.js)</h1>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="soc-panel p-3"><h2 class="h6 mb-3">Protocol Distribution</h2><canvas id="protoChart"></canvas></div></div>
+  <div class="col-lg-6"><div class="soc-panel p-3"><h2 class="h6 mb-3">Severity Distribution</h2><canvas id="sevChart"></canvas></div></div>
+  <div class="col-lg-6"><div class="soc-panel p-3"><h2 class="h6 mb-3">Category Distribution</h2><canvas id="catChart"></canvas></div></div>
+  <div class="col-lg-6"><div class="soc-panel p-3"><h2 class="h6 mb-3">Top Suspicious IPs</h2><canvas id="ipChart"></canvas></div></div>
+</div>
+<script>
+fetch('/api/analytics/overview').then(r => r.json()).then(d => {
+  new Chart(document.getElementById('protoChart'), { type: 'doughnut', data: { labels: d.protocols.map(x => x.protocol), datasets: [{ data: d.protocols.map(x => x.count) }] } });
+  new Chart(document.getElementById('sevChart'), { type: 'bar', data: { labels: d.severities.map(x => x.severity), datasets: [{ label: 'Alerts', data: d.severities.map(x => x.count) }] } });
+  new Chart(document.getElementById('catChart'), { type: 'bar', data: { labels: d.categories.map(x => x.category), datasets: [{ label: 'Count', data: d.categories.map(x => x.count) }] } });
+  new Chart(document.getElementById('ipChart'), { type: 'bar', data: { labels: d.top_suspicious_ips.map(x => x.ip), datasets: [{ label: 'Risk Score', data: d.top_suspicious_ips.map(x => x.risk_score) }] } });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Alert Center — NetSentinel{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold text-white mb-4">Alert Management Center</h1>
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-5"><input type="text" name="q" value="{{ request.args.get('q','') }}" placeholder="Search IP or title..." class="form-control form-control-sm" /></div>
+  <div class="col-md-3">
+    <select name="severity" class="form-select form-select-sm">
+      <option value="">All Severities</option>
+      {% for s in ['CRITICAL','HIGH','MEDIUM','LOW'] %}<option value="{{ s }}" {% if request.args.get('severity') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="status" class="form-select form-select-sm">
+      <option value="">All Statuses</option>
+      {% for st in ['OPEN','INVESTIGATING','RESOLVED'] %}<option value="{{ st }}" {% if request.args.get('status') == st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-1"><button type="submit" class="btn btn-primary btn-sm w-100">Filter</button></div>
+</form>
+
+{% for a in alerts %}
+<div class="soc-panel p-3 mb-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div><strong class="text-white">{{ a.severity }} · {{ a.title }}</strong> <span class="small text-secondary">({{ a.status }})</span></div>
+    <div class="d-flex gap-2">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="alert_id" value="{{ a.id }}" />
+        <input type="hidden" name="action" value="INVESTIGATING" />
+        <button class="btn btn-outline-warning btn-sm" type="submit">Investigate</button>
+      </form>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="alert_id" value="{{ a.id }}" />
+        <input type="hidden" name="action" value="RESOLVED" />
+        <button class="btn btn-outline-success btn-sm" type="submit">Resolve</button>
+      </form>
+    </div>
+  </div>
+  <p class="small text-secondary mb-2">{{ a.description }}</p>
+  <div class="small text-info mb-2">Recommended: {{ a.recommended_action }}</div>
+  <form method="post" class="d-flex gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="alert_id" value="{{ a.id }}" />
+    <input type="hidden" name="action" value="add_note" />
+    <input type="text" name="note" class="form-control form-control-sm" placeholder="Add investigation note..." required />
+    <button type="submit" class="btn btn-secondary btn-sm">Note</button>
+  </form>
+</div>
+{% else %}
+<div class="soc-panel p-4 text-center small text-secondary">No alerts match the selected filters.</div>
+{% endfor %}
+{% endblock %}
